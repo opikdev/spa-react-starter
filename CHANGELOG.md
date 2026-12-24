@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Security
+
+- The release attaches an SBOM and a signed build provenance attestation to the image. Verify one with `gh attestation verify oci://ghcr.io/<owner>/<name>:<version> --owner <owner>`.
+
 ## [0.1.1] - 2026-12-24
 
 ### Added
