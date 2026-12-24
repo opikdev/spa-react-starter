@@ -18,7 +18,7 @@ flowchart LR
 5. **Render.** Components read the same query with `useSuspenseQuery`. TanStack Query keeps results fresh for 30 seconds, and the session for 5 minutes.
 6. **Focus.** After each navigation, focus moves to the page's `h1`, and the page sets `document.title`.
 
-A 401 from any call, other than a wrong password, marks the user logged out and sends them to log in, then back to where they were. `createQueryClient` in `src/lib/query-client.ts` does this for every query and mutation.
+A 401 from any call, other than a wrong password, marks the user logged out, clears every other cached query so the next user never sees them, and sends them to log in, then back to where they were. `createQueryClient` in `src/lib/query-client.ts` does this for every query and mutation.
 
 ## Modules
 

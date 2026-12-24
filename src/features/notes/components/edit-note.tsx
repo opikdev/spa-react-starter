@@ -28,6 +28,7 @@ export function EditNote({ noteId, onDeleted }: { noteId: string; onDeleted: () 
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [conflict, setConflict] = useState(false);
+  const [editedEtag, setEditedEtag] = useState(data.etag);
   const form = useForm<NoteInput>({
     resolver: zodResolver(noteSchema),
     defaultValues: { title: data.note.title, body: data.note.body },
@@ -39,7 +40,8 @@ export function EditNote({ noteId, onDeleted }: { noteId: string; onDeleted: () 
     update.mutate(
       { input, etag },
       {
-        onSuccess: ({ note }) => {
+        onSuccess: ({ note, etag: savedEtag }) => {
+          setEditedEtag(savedEtag);
           form.reset({ title: note.title, body: note.body }, { keepFieldsRef: true });
           setSaved(true);
         },
@@ -59,6 +61,7 @@ export function EditNote({ noteId, onDeleted }: { noteId: string; onDeleted: () 
     try {
       const latest = await queryClient.fetchQuery({ ...noteQueryOptions(noteId), staleTime: 0 });
       if (keep === 'latest') {
+        setEditedEtag(latest.etag);
         form.reset({ title: latest.note.title, body: latest.note.body }, { keepFieldsRef: true });
       } else {
         save(form.getValues(), latest.etag);
@@ -71,7 +74,7 @@ export function EditNote({ noteId, onDeleted }: { noteId: string; onDeleted: () 
   return (
     <div className="space-y-8">
       <form
-        onSubmit={form.handleSubmit((input) => save(input, data.etag))}
+        onSubmit={form.handleSubmit((input) => save(input, editedEtag))}
         noValidate
         className="space-y-5"
       >
