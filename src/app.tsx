@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { type RouterHistory, RouterProvider } from '@tanstack/react-router';
-import { sessionQueryOptions } from './features/auth';
+import { endSession } from './features/auth';
 import { createQueryClient } from './lib/query-client';
 import { createAppRouter } from './router';
 
@@ -9,7 +9,7 @@ export function createApp(history?: RouterHistory) {
   const router = createAppRouter(queryClient, history);
 
   function sendToLogin() {
-    queryClient.setQueryData(sessionQueryOptions.queryKey, null);
+    endSession(queryClient);
     const { pathname, href } = router.state.location;
     if (pathname !== '/login') void router.navigate({ to: '/login', search: { redirect: href } });
   }

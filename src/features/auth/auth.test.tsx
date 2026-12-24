@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { worker } from '@/mocks/browser';
-import { db, demoUser } from '@/mocks/db';
+import { addUser, db, demoUser } from '@/mocks/db';
 import { logInAsDemo, renderApp } from '../../../test/render';
+import { sessionQueryOptions } from './api';
 
 async function logIn(email: string, password: string) {
   const user = userEvent.setup();
@@ -245,5 +246,44 @@ describe('logging out', () => {
         redirect: expect.stringMatching(/^\/notes\/note_/),
       }),
     );
+  });
+
+  it('hides one user’s notes from the next user after the session expires', async () => {
+    logInAsDemo();
+    addUser('ada@example.com', 'correct-horse-battery');
+    const app = renderApp('/notes');
+    await screen.findByText('Launch checklist');
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('link', { name: 'New note' }));
+    await user.type(await screen.findByLabelText('Title'), 'Groceries');
+    db.currentUserId = null;
+
+    await user.click(screen.getByRole('button', { name: 'Save note' }));
+    await screen.findByRole('heading', { name: 'Log in' });
+    expect(app.queryClient.getQueryData(['notes', 'list'])).toBeUndefined();
+    await logIn('ada@example.com', 'correct-horse-battery');
+    await screen.findByRole('heading', { name: 'New note' });
+    await user.click(screen.getByRole('link', { name: 'Notes' }));
+
+    expect(await screen.findByText(/You have no notes yet/)).toBeVisible();
+    expect(screen.queryByText('Launch checklist')).toBeNull();
+  });
+
+  it('hides one user’s notes from the next user after the session check finds it ended', async () => {
+    logInAsDemo();
+    addUser('ada@example.com', 'correct-horse-battery');
+    const app = renderApp('/notes');
+    await screen.findByText('Launch checklist');
+    db.currentUserId = null;
+    await app.queryClient.invalidateQueries({ queryKey: sessionQueryOptions.queryKey });
+    const user = userEvent.setup();
+
+    await user.click(screen.getByRole('link', { name: 'New note' }));
+    await logIn('ada@example.com', 'correct-horse-battery');
+    await screen.findByRole('heading', { name: 'New note' });
+    await user.click(screen.getByRole('link', { name: 'Notes' }));
+
+    expect(await screen.findByText(/You have no notes yet/)).toBeVisible();
+    expect(screen.queryByText('Launch checklist')).toBeNull();
   });
 });

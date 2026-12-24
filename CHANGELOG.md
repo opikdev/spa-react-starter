@@ -9,6 +9,15 @@ All notable changes to this project are documented here. The format follows [Kee
 - Compose and the end-to-end tests run the hardened example APIs, `api-hono-starter` 0.5.0, `api-go-starter` 0.4.0, and `api-fastapi-starter` 0.4.0, on a read-only filesystem. `openapi.yaml` follows their contract, with the `RateLimit` and `RateLimit-Policy` headers.
 - A validation failure that names no form field, such as an error about the whole body with an empty `field` or a 400 from a database check, shows the API's `detail` instead of pointing to field messages that aren't there.
 
+### Fixed
+
+- Saving a note keeps the version you started editing. A background refetch used to replace it, so saving silently overwrote another device's changes instead of showing the conflict dialog.
+- The app clears cached data when a session expires, as logging out does, and again at login. The next person to log in on the same tab could see the previous user's notes.
+
+### Security
+
+- Updated `cross-spawn`, `ws`, `minimatch`, and `glob` in the lockfile, which fixes their high and critical advisories. Only development tools use them, so the built app was never affected.
+
 ## [0.1.0] - 2026-11-12
 
 ### Added

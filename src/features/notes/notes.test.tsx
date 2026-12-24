@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { worker } from '@/mocks/browser';
 import { addNote, db } from '@/mocks/db';
 import { logInAsDemo, renderApp } from '../../../test/render';
+import { type Note, noteQueryOptions } from './api';
 
 function demoUserId(): string {
   return db.currentUserId as string;
@@ -278,6 +279,32 @@ describe('editing a note', () => {
 
     await waitFor(() => expect(screen.getByLabelText('Title')).toHaveValue('Their title'));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+  });
+
+  it('reports a conflict when a refetch brought in another device’s edit', async () => {
+    const note = noteTitled('Launch checklist') as Note;
+    const app = renderApp(`/notes/${note.id}`);
+    const user = userEvent.setup();
+    const title = await screen.findByLabelText('Title');
+    db.notes.set(note.id, { ...note, userId: demoUserId(), body: 'Their text', version: 2 });
+    await app.queryClient.invalidateQueries({ queryKey: noteQueryOptions(note.id).queryKey });
+
+    await user.type(title, '!');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'This note changed while you were editing',
+    });
+    expect(db.notes.get(note.id)?.body).toBe('Their text');
+
+    await user.click(within(dialog).getByRole('button', { name: 'Load latest version' }));
+    await waitFor(() => expect(screen.getByLabelText('Note')).toHaveValue('Their text'));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
+    await user.type(screen.getByLabelText('Title'), '!');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('Changes saved.')).toBeVisible();
+    expect(db.notes.get(note.id)).toMatchObject({ body: 'Their text', version: 3 });
   });
 
   it('overwrites the latest version when the user chooses to', async () => {
