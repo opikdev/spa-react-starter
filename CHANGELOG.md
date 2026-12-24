@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- The weekly Security workflow scans the latest released image, and fails on high or critical vulnerabilities that have a fix. Update the base image and release again to clear it.
+
 ### Changed
 
 - Compose and the end-to-end tests run the hardened example APIs, `api-hono-starter` 0.5.0, `api-go-starter` 0.4.0, and `api-fastapi-starter` 0.4.0, on a read-only filesystem. `openapi.yaml` follows their contract, with the `RateLimit` and `RateLimit-Policy` headers.
