@@ -9,6 +9,7 @@ export const signedInPages: AppPage[] = [
   { path: '/notes', heading: 'Your notes' },
   { path: '/notes/new', heading: 'New note' },
   { path: '/notes/$noteId', heading: 'Edit note' },
+  { path: '/settings', heading: 'Settings' },
 ];
 
 export function pageUrl(path: string, params: Record<string, string>): string {

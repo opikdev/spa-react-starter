@@ -287,3 +287,72 @@ describe('logging out', () => {
     expect(screen.queryByText('Launch checklist')).toBeNull();
   });
 });
+
+describe('deleting the account', () => {
+  async function deleteAccount(password: string) {
+    const user = userEvent.setup();
+    const field = await screen.findByLabelText('Password to confirm');
+    await user.clear(field);
+    if (password) await user.type(field, password);
+    await user.click(screen.getByRole('button', { name: 'Delete account' }));
+  }
+
+  it('deletes it, clears cached data, and shows the login page', async () => {
+    logInAsDemo();
+    const app = renderApp('/notes');
+    await screen.findByText('Launch checklist');
+    await userEvent.setup().click(screen.getByRole('link', { name: 'Settings' }));
+    expect(await screen.findByText(`Logged in as ${demoUser.email}`)).toBeVisible();
+
+    await deleteAccount(demoUser.password);
+
+    await screen.findByRole('heading', { name: 'Log in' });
+    expect(app.router.state.location.href).toBe('/login');
+    expect(db.users.has(demoUser.email)).toBe(false);
+    expect(app.queryClient.getQueryData(['notes', 'list'])).toBeUndefined();
+    expect(screen.queryByRole('link', { name: 'Settings' })).toBeNull();
+  });
+
+  it('keeps the account and the session when the password is wrong or missing', async () => {
+    logInAsDemo();
+    renderApp('/settings');
+
+    await deleteAccount('');
+    expect(await screen.findByText('Enter your password.')).toBeVisible();
+    await deleteAccount('not-the-password');
+
+    expect(
+      await screen.findByText('That password is wrong. Check it, then try again.'),
+    ).toBeVisible();
+    expect(screen.getByLabelText('Password to confirm')).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeVisible();
+    expect(db.users.has(demoUser.email)).toBe(true);
+  });
+
+  it('says when to retry after too many wrong passwords', async () => {
+    logInAsDemo();
+    worker.use(
+      http.delete('/api/v1/users/me', () =>
+        HttpResponse.json(
+          { type: 'urn:problem:rate-limited', title: 'Too many requests', status: 429 },
+          { status: 429, headers: { 'Retry-After': '30' } },
+        ),
+      ),
+    );
+    renderApp('/settings');
+
+    await deleteAccount(demoUser.password);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Too many requests. Try again in 30 seconds.',
+    );
+  });
+
+  it('sends a logged-out visitor to log in, then back to the settings', async () => {
+    renderApp('/settings');
+
+    await logIn(demoUser.email, demoUser.password);
+
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeVisible();
+  });
+});

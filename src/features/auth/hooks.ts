@@ -1,5 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type Credentials, logIn, logOut, register, sessionQueryOptions } from './api';
+import {
+  type Credentials,
+  deleteAccount,
+  logIn,
+  logOut,
+  register,
+  sessionQueryOptions,
+} from './api';
 import { clearUserData, endSession } from './session';
 
 function useStartSession(start: (credentials: Credentials) => Promise<void>) {
@@ -28,6 +35,14 @@ export function useLogOut() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: logOut,
+    onSuccess: () => endSession(queryClient),
+  });
+}
+
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteAccount,
     onSuccess: () => endSession(queryClient),
   });
 }

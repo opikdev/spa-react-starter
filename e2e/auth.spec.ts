@@ -1,4 +1,11 @@
-import { expect, expectAccessible, password, test, uniqueEmail } from './fixtures';
+import {
+  expect,
+  expectAccessible,
+  password,
+  signUpThroughApi,
+  test,
+  uniqueEmail,
+} from './fixtures';
 
 test('registers, keeps the session in an httpOnly cookie, and logs out', async ({ page }) => {
   await page.goto('/notes');
@@ -40,6 +47,29 @@ test('registers, keeps the session in an httpOnly cookie, and logs out', async (
   await page.getByRole('button', { name: 'Log in' }).click();
   await expect(page.getByRole('heading', { name: 'New note' })).toBeVisible();
   await expect(page).toHaveURL('/notes/new');
+});
+
+test('deletes an account', async ({ page }) => {
+  const email = await signUpThroughApi(page);
+  await page.goto('/notes');
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByText(`Logged in as ${email}`)).toBeVisible();
+  await page.getByLabel('Password to confirm').fill('wrong-password-123');
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await expect(page.getByText('That password is wrong.')).toBeVisible();
+  await expectAccessible(page);
+
+  await page.getByLabel('Password to confirm').fill(password);
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await expect(page.getByRole('heading', { name: 'Log in' })).toBeVisible();
+  expect((await page.context().cookies()).map((cookie) => cookie.name)).not.toContain(
+    '__Host-session',
+  );
+
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(password);
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByRole('alert')).toContainText('That email and password don’t match.');
 });
 
 test('logs in with the keyboard alone', async ({ page }) => {

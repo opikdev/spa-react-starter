@@ -16,3 +16,5 @@ export const loginSchema = z.object({
   email: credentialsSchema.shape.email,
   password: z.string().check(z.minLength(1, 'Enter your password.')),
 });
+
+export const deleteAccountSchema = z.object({ password: loginSchema.shape.password });

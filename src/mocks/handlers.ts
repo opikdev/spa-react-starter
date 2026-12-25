@@ -89,6 +89,19 @@ export const handlers = [
     return HttpResponse.json(publicUser, { headers: headers() });
   }),
 
+  http.delete('/api/v1/users/me', async ({ request }) => {
+    const user = currentUser();
+    if (!user) return unauthorized();
+    const { password } = (await request.json()) as { password: string };
+    if (password !== user.password) {
+      return problem(403, 'wrong-password', 'That password is wrong.');
+    }
+    for (const [id, note] of db.notes) if (note.userId === user.id) db.notes.delete(id);
+    db.users.delete(user.email);
+    db.currentUserId = null;
+    return new HttpResponse(null, { status: 204, headers: headers() });
+  }),
+
   http.get('/api/v1/notes', ({ request }) => {
     if (!currentUser()) return unauthorized();
     const url = new URL(request.url);
