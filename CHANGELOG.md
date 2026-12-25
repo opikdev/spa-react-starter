@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
 ### Added
 
 - A settings page where people can delete their account and all their data, after typing their password. Privacy laws such as the GDPR give people that right. See [decision 009](docs/decisions/009-confirm-account-deletion-with-the-password.md).
