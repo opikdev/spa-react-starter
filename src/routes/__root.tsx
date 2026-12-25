@@ -44,9 +44,16 @@ function RootLayout() {
           aria-label="Main"
           className="mx-auto flex min-h-16 max-w-2xl flex-wrap items-center justify-between gap-4 px-4 py-2"
         >
-          <Link to="/notes" className="text-lg font-semibold tracking-tight">
-            Notes
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link to="/notes" className="text-lg font-semibold tracking-tight">
+              Notes
+            </Link>
+            {user && (
+              <Link to="/settings" className={navLink}>
+                Settings
+              </Link>
+            )}
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             <ThemeToggle />
             {user ? (

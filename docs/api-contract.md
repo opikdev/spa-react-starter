@@ -10,6 +10,7 @@ The app works with any API that behaves as described here. [`openapi.yaml`](../o
 | `POST /v1/sessions` | `{ email, password, delivery: "cookie" }` | 201 `{ expiresAt }`, and sets the session cookie | 400, 401 `invalid-credentials`, 429 |
 | `DELETE /v1/sessions/current` | None | 204, and clears the cookie | 401 counts as logged out |
 | `GET /v1/users/me` | None | 200, the user | 401 when not logged in |
+| `DELETE /v1/users/me` | `{ password }` | 204. Deletes the account and all its data, ends every session, and clears the cookie | 400 with `errors`, 401, 403 `wrong-password`, 429 |
 | `GET /v1/notes?limit=20&cursor=` | `cursor` from `meta.nextCursor` | 200 `{ data: Note[], meta: { limit, nextCursor } }`, newest first | 401, 429 |
 | `POST /v1/notes` | `{ title, body }`, `Idempotency-Key` header | 201, the note | 400 with `errors`, 401, 422, 429 |
 | `GET /v1/notes/{id}` | None | 200, the note, with an `ETag` header | 401, 404 `not-found`, 429 |
@@ -19,6 +20,8 @@ The app works with any API that behaves as described here. [`openapi.yaml`](../o
 - A user is `{ id, email, createdAt }`. A note is `{ id, title, body, version, createdAt, updatedAt }`. Timestamps are ISO 8601 in UTC.
 - `title` is 1 to 200 characters, `body` at most 10,000, `email` at most 254, and `password` 12 to 128. The forms check the same limits before sending.
 - `nextCursor` is `null` on the last page.
+- `DELETE /v1/users/me` has a body, which some proxies drop. Try it once through yours.
+- Limit wrong passwords on `DELETE /v1/users/me` as you do at login, so a stolen session can't be used to guess the password.
 
 ## Sessions
 
@@ -53,6 +56,7 @@ Every error is `application/problem+json` per [RFC 9457](https://www.rfc-editor.
 | `urn:problem:invalid-credentials` | A message to check the email and password |
 | `urn:problem:unauthorized` | Sends the user to log in, then back |
 | `urn:problem:email-taken` | A message on the email field |
+| `urn:problem:wrong-password` | A message on the password field, and the user stays logged in. Never send 401 for this, because that logs them out |
 | `urn:problem:not-found` | The note's not found page |
 | `urn:problem:version-mismatch` | The conflict dialog |
 | `urn:problem:forbidden` | A message to reload and retry |

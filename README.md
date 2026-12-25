@@ -1,6 +1,6 @@
 # SPA React starter
 
-A single-page app (SPA): React renders in the browser and calls your API. It's a production-ready notes app with sign-up, login, and notes you can page through, edit, and delete, ready to point at any API that meets its contract.
+A single-page app (SPA): React renders in the browser and calls your API. It's a production-ready notes app with sign-up, login, account deletion, and notes you can page through, edit, and delete, ready to point at any API that meets its contract.
 
 [![CI](https://github.com/opikdev/spa-react-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/opikdev/spa-react-starter/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

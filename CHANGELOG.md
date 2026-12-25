@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- A settings page where people can delete their account and all their data, after typing their password. Privacy laws such as the GDPR give people that right. See [decision 009](docs/decisions/009-confirm-account-deletion-with-the-password.md).
+- **Your API needs `DELETE /v1/users/me`** for it, which answers 403 `wrong-password` when the password is wrong. See [the contract](docs/api-contract.md).
+
+### Changed
+
+- Compose and the end-to-end tests run `api-hono-starter` 0.7.0, `api-go-starter` 0.5.0, and `api-fastapi-starter` 0.5.0, which have that endpoint.
+
 ### Security
 
 - The release attaches an SBOM and a signed build provenance attestation to the image. Verify one with `gh attestation verify oci://ghcr.io/<owner>/<name>:<version> --owner <owner>`.

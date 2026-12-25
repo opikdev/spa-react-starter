@@ -44,6 +44,7 @@ Serve the app over HTTPS anywhere but `localhost`, because the session cookie is
 | To change | Edit |
 |---|---|
 | Login, logout, sign-up, and the session check | `src/features/auth/api.ts`. Keep `sessionQueryOptions` returning the user or `null`, because the route guards rely on it |
+| Account deletion | `DeleteAccount` in `src/features/auth/`. It asks for a password, so an API without passwords, such as one with social login only, needs another way to confirm |
 | Error messages for your problem types | `messages` in `src/lib/api/problem.ts` |
 | The notes feature | Delete `src/features/notes/`, `src/routes/_authenticated/notes/`, and the notes handlers in `src/mocks/handlers.ts`, then add your own feature the same way |
 | The mock API | `src/mocks/`, so `pnpm dev:mock` and the tests match your API |
